@@ -1,8 +1,8 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../docs/images/logo-light.svg">
-    <source media="(prefers-color-scheme: light)" srcset="../docs/images/logo.svg">
-    <img width="200" alt="nimara logo" src="../docs/images/logo.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/static/images/logo-light.svg">
+    <source media="(prefers-color-scheme: light)" srcset="../docs/static/images/logo.svg">
+    <img width="200" alt="nimara logo" src="../docs/static/images/logo.svg">
   </picture>
   <h1>Saleor Stripe payment app</h1>
 </div>
@@ -16,7 +16,9 @@
 
 - You need to have a [Stripe](https://stripe.com/) account.
 
-- You need to have a [Vercel](https://vercel.com/) account.
+- You need a [Vercel](https://vercel.com/) account to deploy to Vercel or to use
+  `CONFIG_PROVIDER=edge`. Local development with `CONFIG_PROVIDER=file` does not
+  need one.
 
 ## ⚡ Quickstart
 
@@ -177,9 +179,9 @@ Once everything is set up and the App is running, the manifest can be found unde
 To install it on [Saleor Cloud](https://cloud.saleor.io) you can:
 
 - Use the following link, just remember to replace the Saleor domain & app domain accordingly:
-  [https://YOUR-SALEOR-CLOUD-DOMAIN.eu.saleor.cloud/dashboard/apps/install?manifestUrl=https://YOUR-APP-DOMAIN/api/saleor/manifest](https://YOUR-CLOUD-DOMAIN.eu.saleor.cloud/dashboard/apps/install?manifestUrl=https://YOUR-APP-DOMAIN/api/saleor/manifest)
+  [https://YOUR-SALEOR-CLOUD-DOMAIN.eu.saleor.cloud/dashboard/apps/install?manifestUrl=https://YOUR-APP-DOMAIN/api/saleor/manifest](https://YOUR-SALEOR-CLOUD-DOMAIN.eu.saleor.cloud/dashboard/apps/install?manifestUrl=https://YOUR-APP-DOMAIN/api/saleor/manifest)
 
-- Go to the [apps dashboard](https://YOUR-SALEOR-CLOUD-DOMAIN.eu.saleor.cloud/dashboard/apps/) and click `Install external app`. There just provide the manifest URL of the app.
+- In the Saleor Dashboard go to **Extensions** → **Add Extension** → **Install From Manifest** and provide the manifest URL of the app.
 
 ## 🔑 Configuration
 
@@ -206,8 +208,9 @@ key stays the same, and removes it once no channel uses that key anymore.
 
 > **Upgrading from the per-channel configuration:** the stored config changed
 > shape and is not migrated. Clear the app's stored config
-> (`CONFIG_FILE_PATH`, default `.saleor-app-config.json`, for
-> `CONFIG_PROVIDER=file`; the Edge Config item for `edge`), reinstall the app,
+> (the `.<CONFIG_KEY>.json` file, `.nimara-config.json` by default, for
+> `CONFIG_PROVIDER=file`; the `<ENVIRONMENT>-<CONFIG_KEY>` Edge Config item for
+> `edge`), reinstall the app,
 > and enter the keys once.
 
 <div align="center">
