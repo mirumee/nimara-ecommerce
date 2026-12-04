@@ -57,6 +57,7 @@ yarn-error.log*
 
 # Saleor app config store for CONFIG_PROVIDER=file — holds tokens and secret keys
 .*app-config*.json
+.nimara-config.json
 
 # turbo
 .turbo
