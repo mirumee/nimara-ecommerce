@@ -42,6 +42,8 @@ Alternatively, copy **.env.example** to **.env** by hand and fill it in yourself
 cp apps/storefront/.env.example apps/storefront/.env
 ```
 
+> **Note:** `pnpm preflight --report` and `pnpm codegen` read only `apps/storefront/.env`. If the wizard wrote `.env.local`, copy `NEXT_PUBLIC_SALEOR_API_URL` to `.env` before you generate GraphQL types.
+
 ### Add backend URL
 
 Use a free developer account at Saleor Cloud to start quickly with the backend. Alternatively, you can run Saleor locally using Docker.
@@ -80,7 +82,7 @@ Webhooks in Saleor let you receive real-time notifications for events like produ
 
 ### Create a new extension for webhooks
 
-Go to your Saleor dashboard → **Extensions** → click **Add Extension** → select **Provides details manually** → add name and assign the necessary permissions for your app: **Manage navigation**, **Manage pages**, **Manage products** → click **Save**.
+Go to your Saleor dashboard → **Extensions** → click **Add Extension** → select **Provide details manually** → add name and assign the necessary permissions for your app: **Manage navigation**, **Manage pages**, **Manage products** → click **Save**.
 
 ### Create webhooks
 

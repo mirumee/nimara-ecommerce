@@ -57,7 +57,7 @@ Installs everything across the workspace.
 cp apps/storefront/.env.example apps/storefront/.env
 ```
 
-The storefront is **zero-config** — skip this step and it still boots with empty data, useful for a first look. To talk to a real Saleor, edit `apps/storefront/.env` and set:
+The storefront is **zero-config** — skip this step and it still boots, with sample data from the built-in `dummy` provider for search, CMS pages and menus. That is enough for a first look. To talk to a real Saleor, edit `apps/storefront/.env` and set:
 
 ```properties
 NEXT_PUBLIC_SALEOR_API_URL=https://{your_domain}.saleor.cloud/graphql/
@@ -77,7 +77,7 @@ Opens on [http://localhost:3000](http://localhost:3000). For webhooks and deploy
 
 Nimara is a **layered monorepo**. Each layer has one job and only depends on layers below it. The rule sounds boring, but it's the reason you can swap backends and run zero-config: each piece only knows what it needs to know.
 
-Each layer may use anything below it; nothing reaches up.
+From the bottom up: `domain` → `foundation` → `infrastructure` → `features` → `apps/`. `ui` and `i18n` are shared building blocks that `features` and the apps use. Each layer may use anything below it; nothing reaches up.
 
 What each layer is for:
 
@@ -87,7 +87,7 @@ What each layer is for:
 - **`features`** — full vertical slices (checkout, search, account) ready to drop into an app.
 - **`apps/`** — what users actually see: the storefront, marketplace, payment apps.
 
-The full tour of every folder and the deeper conventions live in [`AGENTS.md`](https://github.com/mirumee/nimara-ecommerce/blob/main/AGENTS.md).
+The layer rules live in [`.claude/rules/architecture.md`](https://github.com/mirumee/nimara-ecommerce/blob/main/.claude/rules/architecture.md).
 
 ## The swap-anything promise
 
@@ -96,25 +96,25 @@ Saleor is the default commerce backend, but **nothing in the storefront or featu
 What this buys you:
 
 - **Change a CMS, not your codebase.** Adding a new provider means writing one adapter for that one capability. Your UI and feature code don't move.
-- **Run before you commit.** No env vars? Every service returns empty data, the UI still renders, nothing crashes. You can show the project to a teammate in 60 seconds.
+- **Run before you commit.** No env vars? Search, CMS pages and menus show sample data, the other services return empty data, the UI still renders, nothing crashes. You can show the project to a teammate in 60 seconds.
 - **Errors look the same everywhere.** Every operation returns a `Result<T, E>` — no special path for "Saleor error" vs "Stripe error".
 - **Pay for what you use.** Backend SDKs (`buttercms`, `algoliasearch`, …) are optional peers. If you don't use a provider, it's not in your bundle.
 
-If you want to see exactly how this is wired in code, the cleanest example is the `cms-page` capability in `packages/infrastructure/src/cms-page/` — two providers, one shared port. The deeper write-up lives in `AGENTS.md`.
+If you want to see exactly how this is wired in code, the cleanest example is the `cms-page` capability in `packages/infrastructure/src/cms-page/` — two providers, one shared port.
 
 ## How features turn on
 
-The storefront boots **empty by default** and lights up as you add environment variables. One switch turns on most of the commerce surface; payment and marketplace are independent.
+The storefront boots **with sample data by default** (search, CMS pages and menus; nothing else) and lights up as you add environment variables. One switch turns on most of the commerce surface; payment and marketplace are independent.
 
 | When you set…                          | You get…                                                                              |
 | -------------------------------------- | ------------------------------------------------------------------------------------- |
-| Nothing                                | Every page renders with empty data — great for design work or showing teammates.      |
+| Nothing                                | Search, CMS pages and menus show sample data; the rest is empty. Off in `PRODUCTION`. |
 | `NEXT_PUBLIC_SALEOR_API_URL`           | The full commerce surface — cart, checkout, products, search, account.                |
 | `NEXT_PUBLIC_MARKETPLACE_ENABLED=true` | Vendor-aware behaviour for marketplaces.                                              |
 | `NEXT_PUBLIC_PAYMENT_APP_ID`           | Payments.                                                                             |
 | `SALEOR_APP_TOKEN`                     | Server-side access to resources hidden from anonymous users (e.g. unpublished pages). |
 
-Run `pnpm preflight` to see what's currently on. The full list of variables is in [Environment Variables](/Quickstart/environment-variables).
+Run `pnpm preflight --report` to see what's currently on. The full list of variables is in [Environment Variables](/Quickstart/environment-variables).
 
 ## Day-to-day workflow
 
@@ -177,7 +177,8 @@ A few minutes here saves a round of review comments.
 ### Branch, build, test
 
 ```bash
-git checkout -b contrib/my-first-change
+git fetch upstream
+git checkout -b contrib/my-first-change upstream/main
 pnpm codegen   # only if .graphql files changed
 pnpm test
 pnpm format

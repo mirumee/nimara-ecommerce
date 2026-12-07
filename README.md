@@ -24,7 +24,7 @@
 
 <div align="center">
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmirumee%2Fnimara-ecommerce&root-directory=apps%2Fstorefron)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmirumee%2Fnimara-ecommerce&root-directory=apps%2Fstorefront)
 
 </div>
 
@@ -38,7 +38,7 @@
 
 - **Privacy-first analytics:** Google Tag Manager and GA4 e-commerce tracking (product views, cart, checkout, purchase) built in, gated by Google Consent Mode v2 with a ready-made cookie consent banner. Enable it with a single env var, or plug in your own tracking provider.
 
-- **Swap any integration:** Commerce backend, CMS, search, and payments each sit behind a typed contract, so you can change providers without rewriting the app. Ships with [Saleor](https://saleor.io/) as the default backend, plus [ButterCMS](https://buttercms.com/) and [Algolia](https://www.algolia.com/) as drop-in alternatives.
+- **Swap search and CMS:** Search and CMS each sit behind a typed contract, so you can change the provider with one env var. [Saleor](https://saleor.io/) is the default for both, with [Algolia](https://www.algolia.com/) for search and [ButterCMS](https://buttercms.com/) for CMS as drop-in alternatives. The commerce backend is Saleor.
 
 - **Secure payments:** Integrated [Stripe](https://stripe.com/) checkout for reliable, PCI-compliant payment processing, ready to extend to other gateways.
 
@@ -77,15 +77,10 @@ The tech behind the features - a modern, fully typed stack we love working with:
 
 ## Prerequisites
 
-This project uses [pnpm](https://pnpm.io/installation) and [Turborepo](https://turbo.build/repo/docs/installing), so make sure you have them installed globally in your system:
+- [Node.js](https://nodejs.org/) 24 (the version is pinned in `.nvmrc`, so you can run `nvm use`)
+- [pnpm](https://pnpm.io/installation) 9
 
-```bash
-npm install -g pnpm
-```
-
-```bash
-pnpm install turbo --global
-```
+Turborepo is installed with the project dependencies, so you do not need a global install.
 
 ## ⚡ Quickstart
 
@@ -103,9 +98,11 @@ pnpm run dev:storefront
 
 The app is now running at `http://localhost:3000`.
 
-> **Zero-config:** the storefront boots with no environment variables - every
-> page renders with empty data (no products, no menu, checkout hidden). You only
-> need a `.env` to connect a real backend.
+> **Zero-config:** the storefront boots with no environment variables. Search,
+> CMS pages and menus show sample data from the built-in `dummy` provider; the
+> other data stays empty and checkout is hidden. With
+> `NEXT_PUBLIC_ENVIRONMENT=PRODUCTION` the sample data is turned off. You only
+> need an env file to connect a real backend.
 
 To connect Saleor and other services, copy the storefront env template and fill in
 what you need:
@@ -114,9 +111,13 @@ what you need:
 cp apps/storefront/.env.example apps/storefront/.env
 ```
 
-Every variable is optional and documented inline. Run `pnpm preflight` at any time
-to see which features are currently enabled and which env vars to set to turn the
-rest on.
+Every variable is optional and documented inline. You can also run `pnpm preflight`
+in a terminal: it is a wizard that asks which providers and features you want and
+writes `apps/storefront/.env.local`. Run `pnpm preflight --report` at any time to
+see which features are enabled and which env vars turn on the rest.
+
+> **Note:** `pnpm preflight --report` and `pnpm run codegen` read only
+> `apps/storefront/.env`, not `.env.local`.
 
 To generate GraphQL types (requires `NEXT_PUBLIC_SALEOR_API_URL` in `apps/storefront/.env`), run:
 
@@ -132,7 +133,7 @@ long-lived branch. The day-to-day and release process is documented here:
 
 ## Deploying the app to Vercel using a Terraform
 
-A guide how to deploy the app to Vercel using Terraform can be found here: [Using Terraform - Nimara Docs](https://docs.nimara.store/docs/quickstart/using-terraform).
+A guide how to deploy the app to Vercel using Terraform can be found here: [Using Terraform - Nimara Docs](https://docs.nimara.store/Advanced/using-terraform).
 
 ## Documentation
 
@@ -141,10 +142,10 @@ The public documentation site is built with Docusaurus from `apps/docs` and publ
 Start with these docs:
 
 - **[Overview](https://docs.nimara.store)** - Nimara documentation homepage
-- **[Running Locally](https://docs.nimara.store/docs/quickstart/running-locally)** - Setup, installation, and local development
-- **[Storefront](https://docs.nimara.store/docs/quickstart/storefront)** - Deploy the storefront to production
-- **[Environment Variables](https://docs.nimara.store/docs/quickstart/environment-variables)** - Configure required and optional environment variables
-- **[Using Terraform](https://docs.nimara.store/docs/quickstart/using-terraform)** - Deploy the app to Vercel using Terraform
+- **[Running Locally](https://docs.nimara.store/Quickstart/running-locally)** - Setup, installation, and local development
+- **[Storefront](https://docs.nimara.store/Quickstart/storefront)** - Deploy the storefront to production
+- **[Environment Variables](https://docs.nimara.store/Quickstart/environment-variables)** - Configure required and optional environment variables
+- **[Using Terraform](https://docs.nimara.store/Advanced/using-terraform)** - Deploy the app to Vercel using Terraform
 
 For local development, build, deployment, and versioning of the docs site itself, see [`apps/docs/README.md`](./apps/docs/README.md).
 

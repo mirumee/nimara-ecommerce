@@ -7,7 +7,7 @@ title: Environment Variables
 
 This page lists and explains all environment variables used by the Nimara storefront. Use this to correctly set up your `.env` file.
 
-**Zero-config:** every variable below is optional. With an empty `.env` the storefront boots and renders every page with empty data (no menu, no products, checkout hidden). Set variables only to connect real services. Copy `apps/storefront/.env.example` to `.env` and fill in what you need, then run `pnpm preflight --report` to see which features are currently on/off.
+**Zero-config:** every variable below is optional. With an empty `.env` the storefront boots: search, CMS pages and menus show sample data from the built-in `dummy` provider, the rest is empty and checkout is hidden (see [Integrations](#integrations-provider-selection)). Set variables only to connect real services. Copy `apps/storefront/.env.example` to `.env` and fill in what you need, then run `pnpm preflight --report` to see which features are currently on/off.
 
 ---
 
@@ -38,7 +38,7 @@ This page lists and explains all environment variables used by the Nimara storef
 #### `NEXT_PUBLIC_STOREFRONT_URL`
 
 - **Description**: Public URL of your storefront, used for generating absolute URLs in sitemap.xml, OpenGraph, etc.
-- **Default**: The Vercel branch URL, or `localhost:3000`.
+- **Default**: The Vercel branch URL, or `http://localhost:3000`.
 - **Example**: `https://my-new-store.com`
 
 #### `NEXT_PUBLIC_DEFAULT_IMAGE_FORMAT`
@@ -53,7 +53,7 @@ This page lists and explains all environment variables used by the Nimara storef
 
 #### `NEXT_PUBLIC_SALEOR_API_URL`
 
-- **Description**: URL of the Saleor GraphQL API endpoint. When unset, the storefront runs in zero-config empty mode (no products, no menu).
+- **Description**: URL of the Saleor GraphQL API endpoint. When unset, the storefront runs in zero-config mode: search and CMS use the `dummy` provider with sample data, except in `PRODUCTION`, where they stay empty.
 - **How to get it**: Saleor Cloud → **Projects** → select the relevant project → **Environment Details**.
 - **Note**: Must end with a trailing slash `/graphql/`.
 - **Example**: `https://your-domain.saleor.cloud/graphql/`
@@ -196,7 +196,7 @@ Sentry is only enabled when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, and `SENTRY_PROJE
 #### `LOG_LEVEL`
 
 - **Description**: Logging level for application output. Read directly (not part of the validated env schema) and shared across apps.
-- **Options**: `debug`, `info`, `warn`, `error`, `critical`
+- **Options**: `trace`, `debug`, `info`, `warn`, `error`, `fatal`, `silent`
 - **Default**: `debug`
 
 ---
@@ -208,7 +208,7 @@ These variables configure the `apps/automated-tests` CodeceptJS suite, not the s
 #### `TEST_ENV_URL`
 
 - **Description**: URL used for end-to-end tests. The suite fails to start without it.
-- **Example**: `https://localhost:3000`
+- **Example**: `http://localhost:3000`
 
 #### `LOCALE`
 
