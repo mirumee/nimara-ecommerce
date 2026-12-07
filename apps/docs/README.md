@@ -10,7 +10,7 @@ Run from the repo root:
 pnpm dev:docs
 ```
 
-The site is served at `http://localhost:3000`. Hot reload picks up changes in `docs/` (repo root), `versioned_docs/`, `src/`, and `docusaurus.config.ts`.
+The site is served at `http://localhost:5000`. Hot reload picks up changes in `docs/` (repo root), `versioned_docs/`, `src/`, and `docusaurus.config.ts`.
 
 ## Build
 
@@ -46,7 +46,7 @@ The live, editable source of truth is `/docs/` at the repo root. Versioned snaps
 
 ### Editing docs
 
-Edit files directly in `/docs/` (repo root). The site picks them up as the `latest` version. Folder structure drives the sidebar — no manual sidebar config needed.
+Edit files directly in `/docs/` (repo root). The site serves them as the unreleased `Next` version at `/next/`. Readers land on the newest snapshot listed in `apps/docs/versions.json`, so edits to `/docs/` reach the default version only after the next snapshot is cut. Folder structure drives the sidebar — no manual sidebar config needed.
 
 ### Cutting a new version
 

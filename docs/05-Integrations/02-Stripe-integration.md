@@ -5,14 +5,14 @@ title: Stripe Integration
 
 # Stripe Integration in Nimara
 
-Nimara supports Stripe integration via a Saleor App. The Nimara Stripe App is a serverless **TypeScript**-based integration built with Next.js and intended for deployment on Vercel.
+Nimara supports Stripe integration via a Saleor App. The Nimara Stripe App lives in `apps/stripe`: a **TypeScript** [Hono](https://hono.dev) server with a Vite-built React configuration screen. It deploys to Vercel (`BUILD_TARGET=vercel`) or to AWS Lambda (`BUILD_TARGET=node`).
 
 It supports:
 
-- Stripe Payment Intents
-- Multi-channel Stripe configuration
-- Stripe Tax calculation
-- Webhook setup via Stripe keys
+- Stripe Payment Intents, including cancellation and refunds requested from Saleor
+- One Stripe configuration per installation, with optional per-channel overrides
+- Stored payment methods
+- Automatic Stripe webhook setup when the keys are saved
 
 ### Prerequisites
 
@@ -20,12 +20,12 @@ Before proceeding, ensure you have:
 
 - Access to your **Stripe account** (with API keys)
 - Access to your **Saleor Dashboard**
-- Access to your **Vercel account** — needed to _deploy_ the app. Running it
-  locally does not require one; see [App Settings Storage](#app-settings-storage).
+- Access to your **Vercel account** — needed only to _deploy_ to Vercel or to store
+  settings in Vercel Edge Config. Running the app locally with `CONFIG_PROVIDER=file`
+  does not require one; see [App Settings Storage](#app-settings-storage).
 
 ### Set Environment Variables
 
-Add the following variables to your **.env** file in the `apps/stripe` directory.
 Copy `apps/stripe/.env.example` to `apps/stripe/.env` as a starting point (run this
 from the repo root):
 
@@ -34,29 +34,29 @@ cp apps/stripe/.env.example apps/stripe/.env
 ```
 
 :::note
-Your **Stripe keys are not set here.** They are entered per channel in the
-app's dashboard UI _after_ installation (see [Install the App in Saleor](#install-the-app-in-saleor))
-and persisted through the configured store (see [App Settings Storage](#app-settings-storage)).
+Your **Stripe keys are not set here.** They are entered in the app's configuration
+screen _after_ installation (see [Provide Stripe Keys](#provide-stripe-keys)) and
+persisted through the configured store (see [App Settings Storage](#app-settings-storage)).
 :::
 
-For local development against your own Saleor Cloud, two variables are enough:
+For local development against your own Saleor Cloud, set at least:
 
 ```properties
+BUILD_TARGET=vercel
+ENVIRONMENT=LOCAL
 CONFIG_PROVIDER=file
 ALLOWED_DOMAINS=*
 ```
 
-**`NEXT_PUBLIC_ENVIRONMENT`**
+**`BUILD_TARGET`**
 
-- **Description**: Environment type for error reporting and logging.
-- **Example**: `LOCAL`, `STAGING`, `PRODUCTION`, etc.
+- **Description**: How the app is built and how it serves its client assets: `vercel` or `node` (AWS Lambda behind CloudFront). Required, including on a developer machine. It has no default; an unset, empty, or unknown value fails the build.
+- **Example**: `vercel`
 
-**`NEXT_PUBLIC_SALEOR_API_URL`**
+**`ENVIRONMENT`**
 
-- **Description**: URL of the Saleor GraphQL API endpoint.
-- **How to get it**: Saleor Cloud → **Projects** → select the relevant project → **Environment Details**.
-- **Note**: Must end with a trailing slash `/graphql/`.
-- **Example**: `https://your-domain.saleor.cloud/graphql/`
+- **Description**: Environment name. Required, no default. It prefixes the app id in the manifest (`<ENVIRONMENT>.stripe`) and, with `CONFIG_PROVIDER=edge`, the Edge Config item key.
+- **Example**: `LOCAL`, `STAGING`, `PRODUCTION`
 
 **`ALLOWED_DOMAINS`**
 
@@ -68,10 +68,14 @@ ALLOWED_DOMAINS=*
 - **Description**: Where the app persists its settings. `file` writes them to a local JSON file; `edge` uses Vercel Edge Config. Defaults to `edge`.
 - **Example**: `file`
 
-**`CONFIG_FILE_PATH`**
+**`CONFIG_KEY`**
 
-- **Description**: `file` provider only. Path of the config file, relative to `apps/stripe`. Gitignored, and created owner-readable because it holds Stripe secret keys.
-- **Default**: `.saleor-app-config.json`
+- **Description**: Name of the stored configuration. With `CONFIG_PROVIDER=edge` the Edge Config item key is `<ENVIRONMENT>-<CONFIG_KEY>`. With `CONFIG_PROVIDER=file` the settings are written to `.<CONFIG_KEY>.json` in the directory the app runs from.
+- **Default**: `nimara-config`
+
+**`BASE_PATH`**
+
+- **Description**: Path prefix the app is served under, for example `/stripe` behind a gateway. Empty means the root.
 
 **`VERCEL_TEAM_ID`**
 
@@ -88,16 +92,12 @@ ALLOWED_DOMAINS=*
 - **Description**: ID of the Edge Config database where dynamic settings are stored. Required only when `CONFIG_PROVIDER=edge`.
 - **How to get it**: Vercel Dashboard → open your project → **Storage** → click **Create Database** → select an **Edge Config** → copy its ID.
 
-**`CONFIG_KEY`**
-
-- **Description**: Key used to identify and store app-specific configuration in Edge Config. `edge` provider only.
-- **How to get it**: Set this manually. It should be unique and descriptive.
-- **Example**: `nimara-config`
+The app does not read a Saleor API URL from its environment. It is multi-tenant: every Saleor allowed by `ALLOWED_DOMAINS` installs it, and the app keys each installation by its Saleor domain. The optional `VITE_SALEOR_API_URL` and `VITE_SALEOR_APP_TOKEN` variables serve only the local configuration screen; see the [app README](https://github.com/mirumee/nimara-ecommerce/blob/main/apps/stripe/README.md#local-config-ui).
 
 ### App Settings Storage
 
-The app stores, per installed Saleor, the Saleor auth token and the per-channel
-Stripe keys. `CONFIG_PROVIDER` selects where:
+The app stores, per installed Saleor, the Saleor auth token and the Stripe
+configuration. `CONFIG_PROVIDER` selects where:
 
 | Provider | Backing store      | Use for                                                  |
 | -------- | ------------------ | -------------------------------------------------------- |
@@ -107,6 +107,7 @@ Stripe keys. `CONFIG_PROVIDER` selects where:
 :::warning
 Do not deploy with `CONFIG_PROVIDER=file`. A serverless filesystem is ephemeral and
 is not shared between instances, so installations would be lost between requests.
+The local file holds Stripe secret keys: keep it out of version control.
 :::
 
 ### Running the App Locally
@@ -142,14 +143,15 @@ per-channel Stripe accounts work without rebuilding the storefront.
 :::
 
 :::note
-The app id is built as `<NEXT_PUBLIC_ENVIRONMENT>.stripe` (the `stripe` part
-is the Stripe app's package name). So the `LOCAL` prefix changes with your
-`NEXT_PUBLIC_ENVIRONMENT` — e.g. `STAGING.stripe`, `PRODUCTION.stripe`.
+The app id is built as `<ENVIRONMENT>.stripe` (the `stripe` part is the Stripe
+app's package name). So the `LOCAL` prefix changes with the app's `ENVIRONMENT`
+variable — e.g. `STAGING.stripe`, `PRODUCTION.stripe`.
 :::
 
 ### Deploy the App
 
-Deploy the app to Vercel using the Vercel CLI or dashboard.
+Deploy the app to Vercel using the Vercel CLI or dashboard, with `BUILD_TARGET=vercel`
+and `CONFIG_PROVIDER=edge`. The app's `vercel.json` selects Vercel's Hono framework preset.
 
 Once deployed, your app's manifest will be available at:
 
@@ -170,12 +172,19 @@ Stripe customer mapping in the user's private metadata.
 
 ### Provide Stripe Keys
 
-Once the app is installed, open it from the Saleor Dashboard and, for each channel,
-provide your Stripe **secret** (`sk_...`) and **publishable** (`pk_...`) keys.
+Once the app is installed, open it from the Saleor Dashboard, pick a **default
+channel**, and enter your Stripe **secret** (`sk_...`) and **publishable**
+(`pk_...`) keys on it. Every other channel uses those keys.
+
+A channel that must settle through a different Stripe account gets an
+**override** with its own key pair. An override replaces both keys, so a channel
+never mixes keys from two accounts.
 
 :::note
 The Stripe webhooks are installed automatically when the keys are saved —
-you do not need to configure them manually in Stripe.
+you do not need to configure them manually in Stripe. The app creates one
+webhook endpoint per Stripe account, not per channel, and reuses it while the
+secret key stays the same.
 :::
 
 After the keys are saved, make sure the storefront's `NEXT_PUBLIC_PAYMENT_APP_ID`
@@ -183,6 +192,6 @@ is set (see [Configure the Nimara Storefront](#configure-the-nimara-storefront))
 and restart it.
 
 :::note
-For detailed setup instructions, see the official docs:
-[Nimara TypeScript Stripe App documentation](https://github.com/mirumee/nimara-ecommerce/blob/main/apps/stripe/README.md)
+For build targets, the local configuration screen, and the app's architecture, see
+the [Nimara Stripe App README](https://github.com/mirumee/nimara-ecommerce/blob/main/apps/stripe/README.md).
 :::

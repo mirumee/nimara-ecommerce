@@ -23,7 +23,7 @@ Docs: https://docs.nimara.store
 ## Integrations
 
 - [UCP Integration](docs/05-Integrations/01-Ucp-integration.md): Universal Commerce Protocol — agentic commerce REST API for AI agents and platforms
-- [Stripe Integration](docs/05-Integrations/02-Stripe-integration.md): Stripe payment processing via Python or TypeScript app
+- [Stripe Integration](docs/05-Integrations/02-Stripe-integration.md): Stripe payment processing via the TypeScript (Hono) Saleor app in apps/stripe
 
 ## Advanced
 
