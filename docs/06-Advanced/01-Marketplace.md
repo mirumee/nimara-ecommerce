@@ -96,6 +96,9 @@ pnpm mailpit:up       # SMTP sink, ports 1025 and 8025
 LocalStack holds the app auth token. With the default `MARKETPLACE_APP_CONFIG_PROVIDER=aws`, the
 token is read from and written to AWS Secrets Manager, which LocalStack emulates.
 
+The root **docker-compose.yml** defines another LocalStack container on the same port `4566`. Do not
+run both at the same time. For the marketplace, use `pnpm localstack:up`.
+
 Mailpit receives the emails that the marketplace sends. Open the Mailpit inbox at
 [http://localhost:8025](http://localhost:8025).
 
@@ -182,8 +185,15 @@ STRIPE_SECRET_KEY=sk_test_{your_key}
 The onboarding screen also offers a manual status sync, so you can complete a local onboarding
 without the Stripe webhook secrets.
 
-Stripe returns the vendor to the value of `NEXT_PUBLIC_MARKETPLACE_VENDOR_URL`, which is the
-tunnel host, not localhost.
+Stripe returns the vendor to the public origin of the app. The app resolves it in this order:
+
+1. `NEXT_PUBLIC_MARKETPLACE_VENDOR_URL`, if set.
+2. On Vercel production, `https://` plus `VERCEL_PROJECT_PRODUCTION_URL`.
+3. On other Vercel deployments, `https://` plus `VERCEL_URL`.
+4. Otherwise `http://localhost:` plus `MARKETPLACE_PORT`.
+
+For local Stripe onboarding through a tunnel, set `NEXT_PUBLIC_MARKETPLACE_VENDOR_URL` to the tunnel
+host.
 
 ## Features
 
@@ -202,8 +212,9 @@ menu.
 
 A super-admin area at `/app` lets platform operators approve or reject vendors, review the payout
 overview, and bootstrap the vendor profile model. The manifest mounts it in the Saleor Dashboard
-catalog navigation as **Marketplace**. Payout data is visible in this area only. The vendor panel
-has no payouts page.
+catalog navigation as **Marketplace**. A super-admin is a Saleor staff user who opens this app in
+the Saleor Dashboard; the marketplace has no separate super-admin role. Payout data is visible in
+this area only. The vendor panel has no payouts page.
 
 ## Vendor onboarding flow
 
@@ -226,8 +237,8 @@ The marketplace app sends three emails over SMTP:
 - a vendor rejected notice.
 
 A super-admin sets the vendor decision in the `/app` area, which writes the `vendor-status`
-attribute on the vendor profile page and sends the matching email. The status is informational.
-It does not block sign-in to the vendor panel.
+attribute on the vendor profile page and sends the matching email. Sign-in to the vendor panel
+succeeds only when the status is `active`. Any other status shows an "account not active" error.
 
 ## Payouts and ledger
 
@@ -248,7 +259,8 @@ Without `DATABASE_URL` the app keeps running and the ledger paths degrade in a d
 - `pnpm migrate:ledger` prints a warning and applies nothing.
 
 Payouts therefore need `DATABASE_URL` and the Stripe Connect variables. The rest of the vendor
-panel does not.
+panel does not need `DATABASE_URL`, but it still needs a connected Stripe Connect account. See
+[Set up Stripe Connect](#set-up-stripe-connect).
 
 ## i18n
 
@@ -265,14 +277,14 @@ for the full, authoritative list.
 
 **Saleor**
 
-| Variable                                      | Description                                                                                                                                                                                                |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SALEOR_URL`                      | Saleor instance URL. Required. The GraphQL server throws an error without it                                                                                                                               |
-| `NEXT_PUBLIC_SALEOR_MARKETPLACE_CHANNEL_SLUG` | Channel slug used by the marketplace, for example `default-channel`                                                                                                                                        |
-| `NEXT_PUBLIC_GRAPHQL_URL`                     | Marketplace GraphQL endpoint (default: `http://localhost:3001/api/graphql`)                                                                                                                                |
-| `NEXT_PUBLIC_MARKETPLACE_STOREFRONT_URL`      | Storefront URL the marketplace links to (default: `http://localhost:3000`)                                                                                                                                 |
-| `NEXT_PUBLIC_MARKETPLACE_VENDOR_URL`          | Public origin of this app. Set it to your tunnel URL when you install from a remote Saleor, so the manifest URLs and the Next.js dev-origin allowance are reachable. Leave it unset for pure localhost dev |
-| `ALLOWED_SALEOR_DOMAINS`                      | Comma-separated Saleor hosts allowed to install the app. An unset list accepts any domain                                                                                                                  |
+| Variable                                      | Description                                                                                                                                                                                                                             |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SALEOR_URL`                      | Saleor instance URL. Required. The GraphQL server throws an error without it                                                                                                                                                            |
+| `NEXT_PUBLIC_SALEOR_MARKETPLACE_CHANNEL_SLUG` | Channel slug used by the marketplace, for example `default-channel`                                                                                                                                                                     |
+| `NEXT_PUBLIC_GRAPHQL_URL`                     | Marketplace GraphQL endpoint (default: `http://localhost:3001/api/graphql`)                                                                                                                                                             |
+| `NEXT_PUBLIC_MARKETPLACE_STOREFRONT_URL`      | Storefront URL the marketplace links to (default: `http://localhost:3000`)                                                                                                                                                              |
+| `NEXT_PUBLIC_MARKETPLACE_VENDOR_URL`          | Public origin of this app. Set it to your tunnel URL when you install from a remote Saleor, so the manifest URLs and the Next.js dev-origin allowance are reachable. When unset, the app uses the Vercel URL or `http://localhost:3001` |
+| `ALLOWED_SALEOR_DOMAINS`                      | Comma-separated Saleor hosts allowed to install the app. An unset list accepts any domain                                                                                                                                               |
 
 **App config**
 
@@ -282,10 +294,13 @@ for the full, authoritative list.
 | `MARKETPLACE_PORT`                | Port the app runs on (default: `3001`)                          |
 | `MARKETPLACE_BASE_PATH`           | Base path the app is served under (default: empty)              |
 | `MARKETPLACE_CORS_ORIGINS`        | Comma-separated allowed CORS origins                            |
-| `LOG_LEVEL`                       | `debug`, `info`, `warn`, or `error` (default: `info`)           |
+| `LOG_LEVEL`                       | `debug`, `info`, `warn`, or `error` (default: `debug`)          |
 | `MARKETPLACE_APP_CONFIG_PROVIDER` | App config provider: `aws` or `edge` (default: `aws`)           |
 | `SECRET_MANAGER_APP_CONFIG_PATH`  | Secrets Manager path for app config (AWS provider)              |
 | `MARKETPLACE_APP_CONFIG_EDGE_KEY` | Edge Config key for app config (edge provider)                  |
+| `VERCEL_ACCESS_TOKEN`             | Vercel API token. Required by the edge provider                 |
+| `VERCEL_TEAM_ID`                  | Vercel team ID. Required by the edge provider                   |
+| `VERCEL_EDGE_CONFIG_ID`           | Edge Config ID. Required by the edge provider                   |
 
 **Ledger (Postgres)**
 
@@ -346,6 +361,11 @@ Add the required environment variables in Vercel:
 - `NEXT_PUBLIC_SALEOR_URL`
 - `NEXT_PUBLIC_SALEOR_MARKETPLACE_CHANNEL_SLUG`
 - `NEXT_PUBLIC_MARKETPLACE_STOREFRONT_URL`
+- `NEXT_PUBLIC_MARKETPLACE_VENDOR_URL` (optional, set it when the app uses a custom domain;
+  otherwise the Vercel URL is used)
+- `MARKETPLACE_APP_CONFIG_PROVIDER` (default `aws`; with `aws` also set the AWS variables and
+  `SECRET_MANAGER_APP_CONFIG_PATH`, with `edge` set `VERCEL_ACCESS_TOKEN`, `VERCEL_TEAM_ID` and
+  `VERCEL_EDGE_CONFIG_ID`)
 - `ALLOWED_SALEOR_DOMAINS` (an unset list accepts an installation from any Saleor instance)
 - `STRIPE_SECRET_KEY` (required for vendor onboarding)
 - `DATABASE_URL` (required for payouts and ledger)

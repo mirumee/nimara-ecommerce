@@ -13,10 +13,10 @@ Current version: **`2026-04-08`**
 
 The UCP integration exposes a set of REST API endpoints that allow external platforms and AI agents to:
 
-- **Discover** capabilities and payment handlers via a well-known profile
+- **Discover** capabilities via a well-known profile
 - **Search and browse** the product catalog
 - **Build carts** before purchase intent is established
-- **Create and manage checkout sessions** with full payment lifecycle
+- **Create and manage checkout sessions**: create, update, complete and cancel. The `payment_handlers` map is empty, so no payment handler is advertised
 - **Retrieve orders** after checkout completion
 
 All UCP endpoints are served from the storefront under `/api/ucp/{channelSlug}/`.
@@ -69,7 +69,7 @@ UCP-Agent: profile="https://platform.example/.well-known/ucp"
 When a request arrives, the storefront:
 
 1. Extracts the profile URL from the `UCP-Agent` header
-2. Fetches the platform's profile (HTTPS only, no redirects, 3-second timeout)
+2. Fetches the platform's profile (HTTPS only, except when `NODE_ENV` is `development`; no redirects, 3-second timeout)
 3. Validates the platform's UCP version matches `2026-04-08`
 4. Computes the intersection of business and platform capabilities
 5. Selects the highest compatible version for each shared capability
@@ -209,17 +209,17 @@ The business uses the cart contents to initialize the checkout session. If an in
 
 ## Required Headers
 
-All UCP endpoints expect the following headers:
+All UCP endpoints under `/api/ucp/` expect the following headers. The discovery endpoint `GET /.well-known/ucp` does not need `UCP-Agent`.
 
-| Header            | Required | Description                                                                                          |
-| ----------------- | -------- | ---------------------------------------------------------------------------------------------------- |
-| `Content-Type`    | Yes      | Must be `application/json` for all POST/PUT requests                                                 |
-| `UCP-Agent`       | Yes      | Platform profile URL, e.g. `profile="https://platform.example/.well-known/ucp"`                      |
-| `Idempotency-Key` | No       | Unique key for safe retries on checkout-session create. Same key + same body returns cached response |
-| `Request-Id`      | No       | Correlation ID echoed back in the response for request tracing                                       |
-| `Authorization`   | No       | Reserved for future use. Not currently validated (see Known Limitations)                             |
-| `Signature`       | No       | Reserved for future use. Not currently validated (see Known Limitations)                             |
-| `Api-Version`     | No       | Reserved for future use. Version is negotiated via the `UCP-Agent` profile                           |
+| Header            | Required | Description                                                                                                    |
+| ----------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `Content-Type`    | Yes      | Must be `application/json` for all POST/PUT requests                                                           |
+| `UCP-Agent`       | Yes      | Platform profile URL, e.g. `profile="https://platform.example/.well-known/ucp"`                                |
+| `Idempotency-Key` | No       | Unique key for safe retries on checkout-session and order routes. Same key + same body returns cached response |
+| `Request-Id`      | No       | Correlation ID echoed back in the response for request tracing                                                 |
+| `Authorization`   | No       | Reserved for future use. Not currently validated (see Known Limitations)                                       |
+| `Signature`       | No       | Reserved for future use. Not currently validated (see Known Limitations)                                       |
+| `Api-Version`     | No       | Reserved for future use. Version is negotiated via the `UCP-Agent` profile                                     |
 
 ## Known Limitations
 
@@ -233,7 +233,7 @@ The AP2 (Agent Payment Protocol 2) mandate verification functions -- `verifyMerc
 
 ### Idempotency
 
-Idempotency is supported on checkout-session creation via the `Idempotency-Key` header. However, the current storage is **in-memory only** with a 24-hour TTL. This is not safe for multi-instance or serverless deployments where requests may be routed to different instances.
+Idempotency is supported via the `Idempotency-Key` header on checkout-session routes (create, GET, PUT, cancel, complete) and on order lookup. However, the current storage is **in-memory only** with a 24-hour TTL. This is not safe for multi-instance or serverless deployments where requests may be routed to different instances.
 
 Cart endpoints do not support idempotency keys.
 

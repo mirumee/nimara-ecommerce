@@ -9,6 +9,8 @@ Generate one instead of copying by hand:
 pnpm gen app
 ```
 
+The generated app is written to `apps/<name>`.
+
 ## Running it
 
 ```bash
@@ -47,9 +49,10 @@ src/graphql/               documents, and the client generated from them
 
 `src/services/*` is scanned by the build and by the dev server, so adding a
 directory with an entry file is all it takes to add a service. A single HTTP
-service is served at `/`, several under `/<service>`. A service holds one entry
-file or the other, never both: one service is one deployed unit. Both generators
-ask what to call it.
+service is served at `/`, several under `/<service>`. A service holds exactly one
+of `entry-server.ts`, `entry-queue.ts` or `entry-event.ts`: one service is one
+deployed unit. Only an HTTP service also has `entry-client.tsx`, the dashboard
+bundle served next to its Hono app. Both generators ask what to call it.
 
 ## Adding a service
 
