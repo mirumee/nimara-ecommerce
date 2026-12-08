@@ -5,6 +5,9 @@ description: Guide for working with Nimara's layered monorepo architecture. Use 
 
 # Nimara Project Guidelines & Architecture
 
+Layer and dependency rules are defined in `.claude/rules/architecture.md`. If this skill disagrees
+with that file, the rules file wins.
+
 This skill helps you navigate Nimara's **layered monorepo architecture** and make correct decisions about where code belongs and how layers interact.
 
 ## Quick Layer Reference

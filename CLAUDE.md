@@ -27,6 +27,8 @@ Nimara is a monorepo for composable commerce. It is an open-source, composable c
 - Never add or remove a dependency without explicit user approval.
 - Never read, expose, or commit local secrets.
 - Never hand-edit generated GraphQL files. Run `pnpm codegen` after `.graphql` changes.
+- A change to behavior updates, in the same pull request, the `docs/` pages, the application
+  README, and the `llm-wiki/` records that describe that behavior.
 
 ---
 
@@ -34,7 +36,9 @@ Nimara is a monorepo for composable commerce. It is an open-source, composable c
 
 Nimara uses a **layered monorepo** with strict dependency boundaries to keep code maintainable and reusable.
 
-**For detailed guidance on package layers, dependency direction, and architectural decisions, see the `/project-guidelines` skill.**
+Layer and dependency rules live in `.claude/rules/architecture.md`. That file is the single
+source for them: if another document disagrees, the rules file wins. Use the `/project-guidelines`
+skill for placement procedures and examples.
 
 ### Layers
 
@@ -51,6 +55,10 @@ packages/
 ├── infrastructure/          # External API integrations (Saleor, ButterCMS, etc.)
 ├── features/                # Feature implementations (UI + logic + state)
 ├── ui/                      # Shared UI components (Shadcn-style)
+├── i18n/                    # Locale configuration, message loading, translations
+├── codegen/                 # GraphQL Code Generator configuration and generated schema
+├── lib/                     # Shared runtime for Hono-based Saleor apps
+├── tooling/                 # Build-time Vite configuration for Saleor apps
 └── config/                  # Shared configs (Tailwind, ESLint, PostCSS)
 
 llm-wiki/                    # Versioned knowledge base; not code, not built, not shipped
@@ -58,7 +66,8 @@ llm-wiki/                    # Versioned knowledge base; not code, not built, no
 
 ### Dependency Flow
 
-The project follows the principles of Clean Architecture and Hexagonal architecture
+The project follows the principles of Clean Architecture and Hexagonal architecture.
+See `.claude/rules/architecture.md` for the allowed dependency direction between layers.
 
 ---
 

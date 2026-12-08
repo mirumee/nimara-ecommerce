@@ -9,6 +9,8 @@ paths:
 
 # Layered architecture
 
+This file is the single source for layer and dependency rules.
+
 - Put pure business types, constants, validation, and rules in `domain`. It imports no
   other Nimara package.
 - Put shared utilities and hooks in `foundation`. It may depend on `domain`, but not on
