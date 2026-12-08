@@ -40,6 +40,7 @@ Knowledge lives in these notes; executable runbooks live under `.claude/skills/`
 - [Verdict & Evidence Policy](Verdict%20%26%20Evidence%20Policy.md) — evidence-only; "could not reproduce" ≠ "fixed".
 - [Defect Taxonomy & Severity](Defect%20Taxonomy%20%26%20Severity.md) — how to classify and prioritise what you find.
 - [Known Flaky, Blocked & Backend-Only](Known%20Flaky%2C%20Blocked%20%26%20Backend-Only.md) — where NOT to force a verdict.
+- [Open Documentation Questions](Open%20Documentation%20Questions.md) — where code and documented intent disagree and a decision is still needed.
 
 ### Who does this
 

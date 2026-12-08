@@ -40,12 +40,13 @@ rollback: "Restore the previous deployment. The stored value's shape is unchange
 
 # Implementation summary
 
-The configuration provider is now two parts. `createSaleorAppConfigProvider` holds every tenant
-rule — lookup by commerce domain or application ID, channel resolution on read, and the missing
+The configuration provider is now two parts. `appConfigService` in
+`apps/stripe/src/infrastructure/app-config-service.ts` holds every tenant rule — lookup by commerce domain or application ID, channel resolution on read, and the missing
 tenant and missing channel failures — and reaches storage through one pair of functions that read
 and write the whole tenant map. A backend supplies that pair and nothing else. The Edge Config
 backend was reduced to its two Vercel REST calls; the rules it previously carried moved to the core
-unchanged.
+unchanged. The pair is declared as `ConfigItemRepository` in the shared infrastructure
+package and satisfied by `get` and `upsert`.
 
 A second backend keeps the same map in a JSON file. It treats a missing or empty file as an empty
 map, so a first installation needs no setup step, and it creates the file readable by its owner only

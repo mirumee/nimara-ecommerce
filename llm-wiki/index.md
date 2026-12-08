@@ -112,6 +112,7 @@ okf_version: "0.1"
 - [Test Method Playbooks](quality/Test%20Method%20Playbooks.md) - Cheapest reliable verification technique by defect class.
 - [Verdict & Evidence Policy](quality/Verdict%20%26%20Evidence%20Policy.md) - Evidence rules for defensible QA verdicts.
 - [Known Flaky, Blocked & Backend-Only](quality/Known%20Flaky%2C%20Blocked%20%26%20Backend-Only.md) - Areas where agents should not force a verdict.
+- [Open Documentation Questions](quality/Open%20Documentation%20Questions.md) - Code vs documented intent gaps that still need a decision.
 
 # Operations
 

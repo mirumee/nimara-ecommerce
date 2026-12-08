@@ -39,7 +39,8 @@ without its currency.
 
 Channel/region resolution and shop config live in `packages/infrastructure/src/{store,config}`
 and are read in storefront layouts (region/menu shell). `NEXT_PUBLIC_SALEOR_API_URL` selects
-the Saleor instance; unset = zero-config empty mode.
+the Saleor instance. When it is unset, the storefront runs in zero-config mode, and search, CMS,
+and menu read sample data from the `dummy` provider outside `PRODUCTION`.
 
 ## Related Notes
 

@@ -35,8 +35,8 @@ reachable Saleor deployment.
   marketplace GraphQL boundary. An application-bridge or configured domain header selects the
   Saleor instance associated with the request.
 - The payment application is installed through its manifest and registration endpoint. It stores
-  the received application token for Saleor operations and verifies signed webhook payloads using
-  the deployment's key set before processing them.
+  the received application token for Saleor operations and verifies signed webhook payloads against
+  the signing keys that the named Saleor domain publishes, before processing them.
 - Credentials, app tokens, API URLs, and webhook secrets are deployment configuration and must not
   cross into unauthenticated client code.
 
@@ -63,8 +63,12 @@ reachable Saleor deployment.
   client behavior applies everywhere.
 - GraphQL mutations do not have one repository-wide idempotency guarantee. A consumer must rely on
   the specific operation's identifiers, webhook deduplication, or local idempotency contract.
-- Webhook consumers verify the applicable signature before mutation. Invalid signatures,
-  unrecognized domains, missing configuration, and unavailable Saleor endpoints stop processing.
+- Storefront cache webhooks and the payment application verify the Saleor signature before
+  mutation. The marketplace order-paid and order-created routes do not verify an event signature,
+  as [FLOW-0002](../flows/FLOW-0002%20Paid%20Order%20to%20Vendor%20Transfer.md) and
+  [FLOW-0004](../flows/FLOW-0004%20Marketplace%20Checkout%20to%20Vendor%20Orders.md) describe.
+  Invalid signatures, unrecognized domains, missing configuration, and unavailable Saleor
+  endpoints stop processing where a check exists.
 
 # Limitations
 

@@ -36,8 +36,9 @@ actors:
 - The storefront and marketplace application target the same installed Saleor domain. The
   marketplace has its app configuration, Stripe secret, payment-webhook signing secret, and public
   route configured.
-- Storefront payment configuration supplies the Stripe public key and the payment-service loader's
-  required application identifier.
+- Storefront payment configuration supplies the payment-service loader's required application
+  identifier. The storefront holds no Stripe key. The marketplace has `STRIPE_PUBLIC_KEY`
+  configured and returns the publishable key with each PaymentIntent.
 - Products that belong to vendors carry vendor-profile identifiers, allowing the storefront to
   maintain a separate checkout for each vendor represented in the cart.
 - Every checkout is valid, uses the same currency as the others, and has all required contact,

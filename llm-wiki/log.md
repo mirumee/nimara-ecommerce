@@ -754,3 +754,12 @@
 
 - **Create**: Added IMP-0007 for the embedded Marketplace vendor administration panel in PR #868.
 - **Update**: CAP-0004 records the embedded entry under Catalog → Marketplace.
+
+## 2026-12-08
+
+- **Update**: INT-0005 describes one installation-wide Stripe configuration with per-channel overrides, one webhook endpoint per Stripe account, and working cancellation and refund operations.
+- **Update**: INT-0006 states which webhook consumers verify the Saleor signature and which marketplace routes do not.
+- **Update**: INT-0007, FLOW-0004, and OPS-0002 state that the storefront holds no Stripe key; OPS-0002 describes the endpoint reconciliation order on save and working cancellation and refunds.
+- **Update**: IMP-0003 names `appConfigService` as the tenant-rule seam instead of a function that does not exist.
+- **Update**: Corrected connection and zero-config statements in three Saleor schema notes without a restamp; the notes stay STALE until a schema review.
+- **Create**: Added Open Documentation Questions under `quality/` and linked it from the Quality MOC.

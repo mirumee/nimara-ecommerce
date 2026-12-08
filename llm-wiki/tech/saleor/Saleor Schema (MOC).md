@@ -19,8 +19,9 @@ curated per domain (one idea per note), not an auto-generated dump of every type
 
 ### Why these notes are version-stamped
 
-Nimara does not pin a Saleor version. It connects only through `NEXT_PUBLIC_SALEOR_API_URL`,
-and `pnpm codegen` fetches the schema **live from that URL**, writing generated types to
+Nimara does not pin a Saleor version. The storefront connects through
+`NEXT_PUBLIC_SALEOR_API_URL`, the Stripe payment application addresses the Saleor domain named by
+each request, and `pnpm codegen` fetches the schema **live from that URL**, writing generated types to
 `packages/codegen/schema.ts`. That committed file is the de-facto pin: it changes only when
 someone re-runs codegen against a (possibly different) Saleor instance.
 

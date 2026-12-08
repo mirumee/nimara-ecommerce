@@ -127,9 +127,9 @@ requested permissions change.
    are left alone, so two installations may share one Stripe account. Avoid saving configuration
    for two installations at the same moment: all installations share one stored value and the later
    write wins.
-6. Set the storefront's `NEXT_PUBLIC_PAYMENT_APP_ID` to the installed application ID and supply the
-   storefront payment keys required by its checkout configuration. Rebuild and deploy the
-   storefront because the public application ID is build-time configuration.
+6. Set the storefront's `NEXT_PUBLIC_PAYMENT_APP_ID` to the installed application ID. The storefront
+   holds no Stripe key: it receives the publishable key from gateway initialization. Rebuild and
+   deploy the storefront because the public application ID is build-time configuration.
 7. During key rotation, keep the prior credentials available until a new webhook endpoint and a
    successful test transaction are verified. Rotate one environment at a time; never mix test and
    live keys across the public and secret halves. Rotating the shared keys rotates every inheriting
@@ -165,10 +165,11 @@ requested permissions change.
 
 # Escalation
 
-- Saving configuration is not atomic: the action removes matching old endpoints before installing
-  replacements, and it persists the stored configuration only after webhook work. If installation fails, stop
-  checkout traffic, inspect Stripe and Vercel state, and restore a known-good channel configuration
-  rather than repeatedly saving blind.
+- Saving configuration is not atomic. The action first removes the endpoints of secret keys that
+  are no longer used, then installs endpoints for newly added keys, and persists the stored
+  configuration only after that webhook work. Endpoints of keys that stay in use are not touched.
+  If installation fails, stop checkout traffic, inspect Stripe and Vercel state, and restore a
+  known-good channel configuration rather than repeatedly saving blind.
 - A secret-key change to another Stripe account cannot remove endpoints from the former account;
   inspect and retire those endpoints explicitly after the new account is verified.
 - Endpoints registered before the endpoint address changed still point at the per-channel address
@@ -181,9 +182,9 @@ requested permissions change.
 - Roll back a rotation by restoring still-valid prior keys through the signed application form,
   saving once, and verifying the newly re-created endpoint before re-enabling checkout. If the old
   secret has already been revoked, issue a fresh key pair instead of restoring it.
-- Do not treat the advertised cancellation and refund routes as operational cancellation/refund
-  controls. The current handlers inspect PaymentIntent state but do not initiate cancellation or a
-  Stripe Refund; perform and reconcile those actions through an approved external procedure.
+- Cancellation and refund requests from Saleor call Stripe directly: the application cancels the
+  PaymentIntent or creates a Stripe Refund. If a refund stays pending, its final state arrives
+  through the refund webhook. Check the Stripe dashboard before you repeat a refund.
 - A build that stops at its first step naming `BUILD_TARGET` and the two values it accepts is an
   unset or mistyped setting on the building environment, not an application fault. A Vercel build
   that instead fails while resolving an entrypoint, reporting that none imports Hono, means the

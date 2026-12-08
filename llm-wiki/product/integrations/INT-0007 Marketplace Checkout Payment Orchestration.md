@@ -97,8 +97,9 @@ later ledger and payout-batch operations.
 - A successful Stripe redirect is enough for the storefront to show its generic marketplace order
   confirmation. That page does not wait for the webhook, fetch created order identifiers, or verify
   that every checkout completed.
-- The storefront payment-service loader still requires the public Stripe key and payment-application
-  identifier even though marketplace initialization bypasses the installable payment application's
-  transaction-session route.
+- The storefront payment-service loader still requires the payment-application identifier even
+  though marketplace initialization bypasses the installable payment application's
+  transaction-session route. The storefront holds no Stripe key: the marketplace payment-intent
+  route returns the publishable key from its own `STRIPE_PUBLIC_KEY` configuration.
 - The two marketplace payment routes do not currently have scoped automated tests. Existing payment
   application and Stripe Connect tests do not exercise this orchestration contract.

@@ -31,7 +31,9 @@ which produces an `Order`.
   and `transactions` (`TransactionItem[]`).
 - `CheckoutLine` — a variant plus `quantity` and line pricing.
 - `PaymentGateway` — an entry in `availablePaymentGateways`: `id`, `name`, `currencies`,
-  `config`. Nimara resolves gateways per channel (e.g. the Stripe app / marketplace Connect).
+  `config`. The installable Stripe app is the Saleor gateway, resolved per channel. Marketplace
+  checkout does not register a Saleor gateway: it calls Stripe from the marketplace application
+  (see [INT-0007](../../product/integrations/INT-0007%20Marketplace%20Checkout%20Payment%20Orchestration.md)).
 
 **Payments — two models.** Saleor exposes the legacy `Payment` object and the newer
 **Transactions API** (`TransactionItem`, created/updated via `transactionInitialize`,

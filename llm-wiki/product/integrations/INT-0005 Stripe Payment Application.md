@@ -1,7 +1,7 @@
 ---
 type: "Integration Contract"
 title: "Stripe Payment Application"
-description: "Installable Saleor payment application contract for channel-specific Stripe PaymentIntent configuration, transaction webhooks, stored payment methods, and asynchronous status reporting."
+description: "Installable Saleor payment application contract for installation-wide Stripe PaymentIntent configuration with per-channel overrides, transaction webhooks, stored payment methods, and asynchronous status reporting."
 tags:
   - "integration"
   - "payments"
@@ -19,8 +19,8 @@ availability:
 # Purpose
 
 The Stripe application installs into a Saleor deployment with payment-handling and user-management
-permission and connects Saleor transactions to Stripe PaymentIntents. Operators configure public
-and secret keys per commerce channel. The application exposes the public key to storefront
+permission and connects Saleor transactions to Stripe PaymentIntents. Operators configure one
+public and secret key pair per installation, with optional per-channel overrides. The application exposes the public key to storefront
 initialization, creates or updates PaymentIntents for transaction sessions, captures authorized
 funds on request, and reports asynchronous Stripe state changes back to the originating Saleor
 transaction. It is also the sole owner of the customer's stored payment methods: it holds the
@@ -78,8 +78,9 @@ payment methods protocol.
   channel-specific keys or replacing Stripe webhook registrations. It verifies against the named
   tenant's keys and ignores the token's own issuer claim, so a token minted by another commerce
   instance cannot be replayed against this tenant.
-- Each Stripe webhook verifies `stripe-signature` over the raw request body with the secret assigned
-  to its route's channel before reporting an event to Saleor.
+- Each Stripe webhook verifies `stripe-signature` over the raw request body with the signing secret
+  of the configuration that the event's channel resolves to, before reporting an event to Saleor.
+  The route names the commerce domain, and the channel comes from the event metadata.
 
 # Events and operations
 
@@ -123,6 +124,12 @@ payment methods protocol.
     accepts it only when this application created it for this same Saleor user, and maps its state
     onto a tokenization result. A successful result returns the stored method identifier and, when
     the caller asked for it, marks the method as the customer's default.
+11. `TRANSACTION_CANCELATION_REQUESTED` cancels the PaymentIntent in Stripe. It reports
+    `CANCEL_SUCCESS` when Stripe returns a canceled intent, and `CANCEL_FAILURE` when Stripe refuses
+    the cancellation.
+12. `TRANSACTION_REFUND_REQUESTED` creates a Stripe Refund for the requested amount. It reports
+    `REFUND_SUCCESS` when the refund succeeded at once. Otherwise it returns the refund reference,
+    and the refund webhook reports the final state.
 
 # Customer identity mapping
 
@@ -159,12 +166,6 @@ payment methods protocol.
 
 # Limitations
 
-- `TRANSACTION_CANCELATION_REQUESTED` only retrieves the PaymentIntent and reports
-  `CANCEL_SUCCESS` when Stripe already says it is canceled. It does not call Stripe's cancellation
-  operation.
-- `TRANSACTION_REFUND_REQUESTED` only retrieves the PaymentIntent and reports `REFUND_SUCCESS` when
-  that intent is in `succeeded` state. It does not create a Stripe Refund, and an intent being
-  succeeded is not evidence that the requested refund occurred.
 - Channel configuration and installation tokens are stored through a selected storage backend, keyed
   by commerce domain. A deployment uses the hosted store and therefore requires the corresponding
   Vercel access, team, and database configuration; a developer machine may select an on-disk file
