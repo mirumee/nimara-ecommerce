@@ -763,3 +763,4 @@
 - **Update**: IMP-0003 names `appConfigService` as the tenant-rule seam instead of a function that does not exist.
 - **Update**: Corrected connection and zero-config statements in three Saleor schema notes without a restamp; the notes stay STALE until a schema review.
 - **Create**: Added Open Documentation Questions under `quality/` and linked it from the Quality MOC.
+- **Update**: Added D7 to Open Documentation Questions: `foundation` imports `ui`, `i18n`, and `infrastructure`, which the layer rules forbid.

@@ -62,6 +62,14 @@ listed here.
 - **Documented in:** PRD-003, PRD-002, `README.md`.
 - **Decision needed:** the product owner sets the PRD status and scope.
 
+### D7. `foundation` imports higher layers
+
+- **Current state:** `.claude/rules/architecture.md` allows `foundation` to depend only on
+  `domain`. In the code, `packages/foundation` imports `@nimara/ui` (form components),
+  `@nimara/i18n` (navigation), and `@nimara/infrastructure` (address).
+- **Documented in:** `.claude/rules/architecture.md`, `.claude/skills/project-guidelines/SKILL.md`.
+- **Decision needed:** widen the rule to match the code, or move those modules to `features`.
+
 ## Configuration (D6)
 
 ### Stripe `CONFIG_FILE_PATH`
